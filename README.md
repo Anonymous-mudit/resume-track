@@ -236,37 +236,3 @@ GITHUB_TOKEN=your_read_only_fine_grained_token
 </details>
 
 <img src="docs/assets/divider.svg" width="100%" alt="" />
-
-## 🎤 Interview-Ready Q&A
-
-<details>
-<summary><b>Click to expand common technical interview questions & answers</b></summary>
-
-**Q1: How do you prevent one user from viewing another user's resumes or applications?**  
-Every protected route uses `@login_required` and fetches records via `owned(table, row_id)` in `modules/common.py`, which always filters `WHERE id=? AND user_id=?` using the server-side session user ID and aborts with `404` otherwise.
-
-**Q2: Why store only `SHA-256` hashes of public tracking link tokens?**  
-If the SQLite database were ever leaked, attackers could not reconstruct valid recruiter sharing URLs from the hashes. The plaintext token is generated with `secrets.token_urlsafe(24)` and shown only once on creation.
-
-**Q3: How does the Application Snapshot stay immutable?**  
-When status is changed to `Applied`, `modules/applications.py` copies the approved generated PDF into `uploads/snapshots/` under a new random filename and freezes the exact JD, resume content, linked projects, and skill comparison as JSON inside `applications.snapshot`. Subsequent edits to base resumes or notes never overwrite it.
-
-**Q4: Why did you choose rule-based matching instead of an LLM API?**  
-Zero cost, deterministic explainability, and privacy. Every skill match and evidence label (`verified`, `review`, `unsupported`) can be traced directly to source text or GitHub metadata without hallucinating metrics or paying for API tokens.
-
-**Q5: How do you push this project to GitHub safely?**  
-```powershell
-git init
-git add .
-git commit -m "Initial ResumeIQ release with animated README"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/ResumeIQ.git
-git push -u origin main
-```
-*(Ensure `.env`, `venv/`, `uploads/`, and `database/resumeiq.db` stay in `.gitignore`.)*
-
-</details>
-
-<br />
-
-<img src="docs/assets/footer.svg" alt="ResumeIQ — Evidence First. Zero Fake Metrics." width="100%" />
