@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · ResumeIQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='4.0') }}">
+  <script src="{{ url_for('static', filename='js/icons.js', v='4.0') }}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{{ 'app' if g.user else 'guest' }}">
+  {% if g.user %}
+  <div class="sidebar-backdrop"></div>
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">ResumeIQ</span>
+        <span class="brand-sub">Evidence-first resumes</span>
+      </div>
+    </a>
+
+    <div class="nav-section">Workspace</div>
+    <nav class="nav-list">
+      <a class="nav-link" href="{{ url_for('dashboard') }}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>
+        <i data-lucide="layout-dashboard" class="icon"></i> Dashboard
+      </a>
+      <a class="nav-link" href="{{ url_for('resumes.index') }}" {% if request.endpoint and request.endpoint.startswith('resumes.') %}aria-current="page"{% endif %}>
+        <i data-lucide="file-text" class="icon"></i> Resumes
+      </a>
+      <a class="nav-link" href="{{ url_for('github.index') }}" {% if request.endpoint and request.endpoint.startswith('github.') %}aria-current="page"{% endif %}>
+        <i data-lucide="github" class="icon"></i> GitHub
+      </a>
+      <a class="nav-link" href="{{ url_for('job_analyzer.index') }}" {% if request.endpoint and request.endpoint.startswith('job_analyzer.') %}aria-current="page"{% endif %}>
+        <i data-lucide="scan-search" class="icon"></i> Job Analysis
+      </a>
+    </nav>
+
+    <div class="nav-section">Applications</div>
+    <nav class="nav-list">
+      <a class="nav-link" href="{{ url_for('apps.index') }}" {% if request.endpoint in ('apps.index', 'apps.detail') %}aria-current="page"{% endif %}>
+        <i data-lucide="briefcase" class="icon"></i> Applications
+      </a>
+      <a class="nav-link" href="{{ url_for('apps.tracking') }}" {% if request.endpoint == 'apps.tracking' %}aria-current="page"{% endif %}>
+        <i data-lucide="link-2" class="icon"></i> Link Tracking
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar">{{ (g.user['name'][:1] or 'U')|upper }}</div>
+        <div class="user-meta">
+          <div class="user-name">{{ g.user['name'] }}</div>
+          <div class="user-email">{{ g.user['email'] }}</div>
+        </div>
+      </div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-block btn-sm">
+          <i data-lucide="log-out" class="icon-sm"></i> Log out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="mobile-bar">
+      <div class="flex">
+        <div class="brand-mark" style="width:28px;height:28px;" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        </div>
+        <strong style="color:#f8fafc;letter-spacing:-0.01em;">ResumeIQ</strong>
+      </div>
+      <button type="button" class="btn btn-sm mobile-menu-btn" data-sidebar-toggle aria-label="Toggle menu">
+        <i data-lucide="menu" class="icon-sm"></i>
+      </button>
+    </header>
+  {% endif %}
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}" role="alert">
+              <div class="flash-content">
+                <i data-lucide="{{ 'alert-circle' if category == 'error' else 'check-circle-2' }}" class="icon-sm"></i>
+                <span>{{ message }}</span>
+              </div>
+              <div class="flash-actions">
+                {% if 'http://' in message or 'https://' in message %}
+                  {% set parts = message.split(': ') %}
+                  {% if parts|length > 1 and parts[-1].startswith(('http://', 'https://')) %}
+                    <button type="button" class="btn btn-sm" data-copy="{{ parts[-1] }}">
+                      <i data-lucide="copy" class="icon-sm"></i> Copy link
+                    </button>
+                  {% endif %}
+                {% endif %}
+                <button type="button" class="flash-close" data-dismiss aria-label="Dismiss">
+                  <i data-lucide="x" class="icon-sm"></i>
+                </button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if g.user %}
+  </div>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/main.js', v='4.0') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

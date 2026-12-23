@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Resumes{% endblock %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Resumes &amp; Profile</h1>
+    <p class="page-subtitle">Upload original PDFs (never overwritten), manage confirmed skills, certifications, and job-specific versions.</p>
+  </div>
+</div>
+
+<div class="grid-2 grid-stretch">
+  <form method="post" enctype="multipart/form-data" class="card card-flex">
+    {{ csrf() }}
+    <h2 class="card-title mb-2"><i data-lucide="upload" class="icon-sm"></i> Upload resume PDF</h2>
+    <label for="pdf">Select a PDF file (max 5 MB)</label>
+    <input id="pdf" type="file" name="pdf" accept=".pdf" required>
+    <p class="form-hint">Text is extracted locally with PyMuPDF. Scanned image-only PDFs are flagged honestly.</p>
+    <div class="card-footer-action">
+      <button type="submit" class="primary"><i data-lucide="upload-cloud" class="icon-sm"></i> Upload PDF</button>
+    </div>
+  </form>
+
+  <form method="post" action="{{ url_for('resumes.skills') }}" class="card card-flex">
+    {{ csrf() }}
+    <h2 class="card-title mb-2"><i data-lucide="award" class="icon-sm"></i> Confirmed skills</h2>
+    <label for="skills">Comma-separated skills you genuinely know</label>
+    <textarea id="skills" name="skills" rows="3" placeholder="Python, Flask, SQL, HTML, CSS, Git">{{ skills }}</textarea>
+    <p class="form-hint">Used by the Evidence Checker and Job Analysis to verify your claims.</p>
+    <div class="card-footer-action">
+      <button type="submit"><i data-lucide="save" class="icon-sm"></i> Save skills</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i data-lucide="file-text" class="icon-sm"></i> Uploaded original resumes</h2>
+    <span class="badge">{{ resumes|length }} stored</span>
+  </div>
+  {% if resumes %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Size</th>
+            <th>Extraction</th>
+            <th>Uploaded</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in resumes %}
+            <tr>
+              <td>
+                <a href="{{ url_for('resumes.detail', rid=r.id) }}"><strong>{{ r.filename }}</strong></a>
+                <div class="text-xs text-muted font-mono">SHA-256: {{ r.sha256[:16] }}&hellip;</div>
+              </td>
+              <td>{{ (r['size']/1024)|round(1) }} KB</td>
+              <td>
+                {% if r.text %}
+                  <span class="badge badge-green"><i data-lucide="check" class="icon-sm"></i> Text extracted</span>
+                {% else %}
+                  <span class="badge badge-amber"><i data-lucide="alert-triangle" class="icon-sm"></i> No text found</span>
+                {% endif %}
+              </td>
+              <td class="text-xs text-muted">{{ r.created_at }} UTC</td>
+              <td style="text-align:right;">
+                <div class="flex flex-wrap" style="justify-content:flex-end;gap:6px;">
+                  <a class="btn btn-sm" href="{{ url_for('resumes.detail', rid=r.id) }}"><i data-lucide="eye" class="icon-sm"></i> View</a>
+                  <a class="btn btn-sm" href="{{ url_for('resumes.action', rid=r.id, action='download') }}"><i data-lucide="download" class="icon-sm"></i> PDF</a>
+                  <form method="post" action="{{ url_for('resumes.action', rid=r.id, action='draft') }}" class="inline-form">
+                    {{ csrf() }}
+                    <button type="submit" class="btn btn-sm btn-primary"><i data-lucide="file-plus-2" class="icon-sm"></i> Create draft</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"><i data-lucide="file-up" class="icon-lg"></i></div>
+      <h3>No resumes uploaded yet</h3>
+      <p>Upload your base PDF resume above to extract text, verify checksums, and build tailored versions.</p>
+    </div>
+  {% endif %}
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="layers" class="icon-sm"></i> Resume versions</h2>
+      <span class="badge">{{ versions|length }}</span>
+    </div>
+    {% if versions %}
+      <div class="activity-list">
+        {% for v in versions %}
+          <div class="activity-row">
+            <a href="{{ url_for('resumes.version', vid=v.id) }}"><strong>{{ v.title }}</strong></a>
+            <div class="flex">
+              <span class="badge {{ 'badge-green' if v.approved_at else 'badge-amber' }}">
+                {{ 'Approved' if v.approved_at else 'Draft' }}
+              </span>
+              {% if v.approved_at %}
+                <a class="btn btn-sm" href="{{ url_for('resumes.pdf', vid=v.id) }}"><i data-lucide="download" class="icon-sm"></i></a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-muted">No drafts or approved versions yet. Click <strong>Create draft</strong> on any uploaded resume above.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="badge-check" class="icon-sm"></i> Certifications</h2>
+      <span class="badge">{{ certs|length }}</span>
+    </div>
+    <form method="post" action="{{ url_for('resumes.add_cert') }}" class="mb-2">
+      {{ csrf() }}
+      <label for="cert-title">Certification title</label>
+      <input id="cert-title" name="title" placeholder="e.g. Python for Everybody" required>
+      <div class="grid-2" style="gap:10px;margin-top:8px;">
+        <div>
+          <label for="cert-issuer">Issuer</label>
+          <input id="cert-issuer" name="issuer" placeholder="Coursera / Google">
+        </div>
+        <div>
+          <label for="cert-year">Year</label>
+          <input id="cert-year" name="year" placeholder="2026" maxlength="10">
+        </div>
+      </div>
+      <label for="cert-url">Credential URL (optional)</label>
+      <input id="cert-url" name="url" type="url" placeholder="https://...">
+      <button type="submit" class="btn btn-sm mt-2"><i data-lucide="plus" class="icon-sm"></i> Add certification</button>
+    </form>
+    {% if certs %}
+      <div class="activity-list mt-2">
+        {% for c in certs %}
+          <div class="activity-row">
+            <div>
+              <strong>{{ c.title }}</strong>
+              <div class="text-xs text-muted">{{ c.issuer }}{% if c.year %} &middot; {{ c.year }}{% endif %}{% if c.url %} &middot; <a href="{{ c.url }}" target="_blank" rel="noopener">Verify</a>{% endif %}</div>
+            </div>
+            <form method="post" action="{{ url_for('resumes.delete_cert', cid=c.id) }}" class="inline-form">
+              {{ csrf() }}
+              <button type="submit" class="btn btn-sm btn-danger" aria-label="Remove certification"><i data-lucide="trash-2" class="icon-sm"></i></button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

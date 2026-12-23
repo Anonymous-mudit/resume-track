@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Shared Resume{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="flex">
+    <div class="brand-mark" style="background:var(--sidebar-bg);color:#f8fafc;" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+    </div>
+    <div>
+      <h1>Shared resume</h1>
+      <p class="page-subtitle">Served directly via ResumeIQ unique link.</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <a class="btn btn-primary" href="{{ url_for('apps.public', token=token, kind='download') }}">
+      <i data-lucide="download" class="icon-sm"></i> Download PDF
+    </a>
+  </div>
+</div>
+
+<div class="card" style="padding:12px;">
+  <iframe title="Resume preview" src="{{ url_for('apps.public', token=token, kind='file') }}" style="width:100%;height:75vh;border:1px solid var(--border);border-radius:var(--radius-sm);"></iframe>
+</div>
+
+<div class="notice">
+  <i data-lucide="shield" class="icon-sm"></i>
+  <span><strong>Privacy notice:</strong> The sender can see the timestamp of page visits and PDF download requests for this link. ResumeIQ does not store your name, location, or IP address in its tracking database.</span>
+</div>
+{% endblock %}

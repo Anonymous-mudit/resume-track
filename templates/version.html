@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}{{ v.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a class="text-sm text-muted" href="{{ url_for('resumes.index') }}">&larr; Back to Resumes</a>
+    <h1 class="mt-1">{{ v.title }}</h1>
+    <p class="page-subtitle">
+      {% if v.approved_at %}
+        Approved {{ v.approved_at }} UTC &middot; Locked and ready for tracking links.
+      {% else %}
+        Pick a proven ATS template, review the live PDF preview, and verify evidence before approving.
+      {% endif %}
+    </p>
+  </div>
+  <div class="header-actions">
+    {% if v.approved_at %}
+      <span class="badge badge-green"><i data-lucide="lock" class="icon-sm"></i> Approved</span>
+      <a class="btn btn-primary" href="{{ url_for('resumes.pdf', vid=v.id) }}"><i data-lucide="download" class="icon-sm"></i> Download PDF</a>
+    {% else %}
+      <span class="badge badge-amber"><i data-lucide="edit-3" class="icon-sm"></i> Draft</span>
+      <a class="btn" href="{{ url_for('resumes.preview_pdf', vid=v.id) }}" target="_blank" rel="noopener"><i data-lucide="external-link" class="icon-sm"></i> Open PDF preview</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if v.approved_at %}
+  <div class="grid-builder">
+    <div class="card mb-0">
+      <div class="card-header">
+        <h2 class="card-title"><i data-lucide="file-check-2" class="icon-sm"></i> Generated PDF</h2>
+        <div class="flex">
+          <span class="font-mono text-xs text-muted">{{ v.sha256[:14] }}&hellip;</span>
+          <button type="button" class="btn btn-sm" data-copy="{{ v.sha256 }}"><i data-lucide="copy" class="icon-sm"></i> Copy SHA-256</button>
+        </div>
+      </div>
+      <iframe title="Approved resume PDF" src="{{ url_for('resumes.preview_pdf', vid=v.id) }}" style="width:100%;height:760px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;"></iframe>
+    </div>
+    <div>
+      <div class="card">
+        <h2 class="card-title mb-2"><i data-lucide="align-left" class="icon-sm"></i> Source text snapshot</h2>
+        <pre style="max-height:560px;">{{ v.content }}</pre>
+      </div>
+      <div class="notice">
+        <i data-lucide="info" class="icon-sm"></i>
+        <span>Approved versions are immutable so application snapshots and tracking links always match the exact PDF you sent.</span>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <form method="post" id="builder-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><i data-lucide="layout-template" class="icon-sm"></i> Resume template</h2>
+        <span class="text-xs text-muted">Click a template and press <strong>Save draft</strong> to refresh preview</span>
+      </div>
+      <div class="template-grid">
+        {% for tid, t in templates.items() %}
+          <label class="template-card {{ 'selected' if template_id == tid }}">
+            <input type="radio" name="template" value="{{ tid }}" {{ 'checked' if template_id == tid }}>
+            <div class="template-thumb {{ tid }}" aria-hidden="true">
+              <div class="t-head"></div>
+              <div class="t-sub"></div>
+              <div class="t-sec"></div>
+              <div class="t-line w90"></div>
+              <div class="t-line w75"></div>
+              <div class="t-sec"></div>
+              <div class="t-line w85"></div>
+              <div class="t-line w60"></div>
+            </div>
+            <div class="template-meta">
+              <strong>{{ t.name }}</strong>
+              <span>{{ t.source }}</span>
+            </div>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="grid-builder">
+      <div class="card mb-0">
+        <label for="title">Version title</label>
+        <input id="title" name="title" value="{{ v.title }}" maxlength="100" required>
+
+        <div class="flex-between mt-2">
+          <label for="content" style="margin:0;">Resume content</label>
+          <span id="word-counter" class="text-xs text-muted">0 words</span>
+        </div>
+        <div class="toolbar mt-1" aria-label="Insert resume sections">
+          <button type="button" class="btn btn-sm" data-insert-section="PROFILE SUMMARY">+ Summary</button>
+          <button type="button" class="btn btn-sm" data-insert-section="EDUCATION">+ Education</button>
+          <button type="button" class="btn btn-sm" data-insert-section="SKILLS">+ Skills</button>
+          <button type="submit" name="format_clean" value="1" class="btn btn-sm" title="Clean broken PDF icons, headings, and spacing"><i data-lucide="rotate-ccw" class="icon-sm"></i> Auto-format</button>
+          <button type="submit" name="append_github" value="1" class="btn btn-sm"><i data-lucide="github" class="icon-sm"></i> Add GitHub</button>
+          <button type="submit" name="append_certs" value="1" class="btn btn-sm"><i data-lucide="badge-check" class="icon-sm"></i> Add Certs</button>
+        </div>
+        <textarea id="content" name="content" class="mono" rows="24">{{ v.content }}</textarea>
+        <p class="form-hint">
+          Format tips: <code># Heading</code> for sections &middot; <code>Title || 2024 – 2027</code> for right-aligned dates &middot; <code>_Subtitle_ || _Location_</code> for italic rows &middot; <code>- bullet</code> for bullet points &middot; <code>contact: ...</code> under your name.
+        </p>
+
+        <div class="card mt-2 mb-0" style="background:var(--surface-subtle);padding:12px 14px;">
+          <label class="inline">
+            <input type="checkbox" name="reviewed">
+            <span>I checked every "review" line and confirm it is accurate.</span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap mt-3">
+          <button type="submit" class="btn"><i data-lucide="save" class="icon-sm"></i> Save &amp; refresh preview</button>
+          <button type="submit" name="approve" value="1" class="btn btn-primary"><i data-lucide="check-circle-2" class="icon-sm"></i> Approve and create PDF</button>
+        </div>
+      </div>
+
+      <div class="card mb-0" data-tabs>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="preview">Live PDF Preview</button>
+          <button type="button" class="tab-btn" data-tab="evidence">Evidence Check ({{ counts.unsupported }} flagged)</button>
+        </div>
+
+        <div class="tab-panel active" data-tab-panel="preview">
+          <iframe title="Live resume PDF preview" src="{{ url_for('resumes.preview_pdf', vid=v.id) }}" style="width:100%;height:680px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;"></iframe>
+          <p class="form-hint">Preview reflects the last saved draft and selected template.</p>
+        </div>
+
+        <div class="tab-panel" data-tab-panel="evidence">
+          <p class="text-xs text-muted mb-2"><strong>verified</strong> matches your source resume or GitHub facts. <strong>review</strong> is new wording. <strong>unsupported</strong> mentions a skill not found in your sources.</p>
+          <div class="pill-row">
+            <button type="button" class="pill active" data-evidence-filter="all">All ({{ checks|length }})</button>
+            <button type="button" class="pill" data-evidence-filter="verified">Verified ({{ counts.verified }})</button>
+            <button type="button" class="pill" data-evidence-filter="review">Review ({{ counts.review }})</button>
+            <button type="button" class="pill" data-evidence-filter="unsupported">Unsupported ({{ counts.unsupported }})</button>
+          </div>
+
+          <div style="max-height:460px;overflow-y:auto;">
+            {% for label, line, extra in checks %}
+              <div class="evidence-item {{ label }}" data-evidence-label="{{ label }}">
+                <span class="badge {{ 'badge-green' if label == 'verified' else ('badge-amber' if label == 'review' else 'badge-red') }}" style="flex-shrink:0;">
+                  {{ label }}
+                </span>
+                <div class="text-sm" style="min-width:0;overflow-wrap:anywhere;">
+                  {{ line }}
+                  {% if extra %}
+                    <div class="text-xs" style="color:var(--danger);margin-top:3px;">No evidence found for: <strong>{{ extra }}</strong></div>
+                  {% endif %}
+                </div>
+              </div>
+            {% else %}
+              <p class="text-sm text-muted">Save content to inspect evidence verification.</p>
+            {% endfor %}
+          </div>
+
+          {% if tips %}
+            <div class="mt-3" style="padding-top:12px;border-top:1px solid var(--border);">
+              <h3 class="card-title mb-2"><i data-lucide="lightbulb" class="icon-sm"></i> Quality suggestions</h3>
+              {% for t in tips %}
+                <p class="text-xs text-muted" style="margin-bottom:5px;">&rarr; {{ t }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </form>
+{% endif %}
+{% endblock %}

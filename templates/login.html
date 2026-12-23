@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-brand-panel">
+    <div>
+      <div class="flex">
+        <div class="brand-mark" style="background:#1f3a5f;" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        </div>
+        <span style="font-weight:700;font-size:1.05rem;letter-spacing:-0.02em;color:#f8fafc;">ResumeIQ</span>
+      </div>
+      <h2>Evidence-first resumes and transparent application tracking.</h2>
+      <p>Keep every claim backed by your actual resume, GitHub projects, and certifications. Know exactly which version you sent to each company.</p>
+      <ul class="auth-points">
+        <li><i data-lucide="shield-check" class="icon"></i><span>Verify resume claims against real sources before generating PDFs.</span></li>
+        <li><i data-lucide="github" class="icon"></i><span>Connect GitHub to check project readiness and import facts cleanly.</span></li>
+        <li><i data-lucide="link-2" class="icon"></i><span>Share unique tracking links per application with honest activity logs.</span></li>
+      </ul>
+    </div>
+    <p class="text-xs" style="color:#94a3b8;margin-top:28px;">Local-first &middot; Privacy-respecting &middot; Zero paid APIs</p>
+  </section>
+
+  <section class="auth-form-panel">
+    <h1>Welcome back</h1>
+    <p class="page-subtitle mb-2">Log in to manage your resumes, projects, and applications.</p>
+    <form method="post" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+
+      <label for="password">Password</label>
+      <div class="pw-wrap">
+        <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
+        <button type="button" class="pw-toggle" data-pw-toggle="password" aria-label="Toggle password visibility">
+          <i data-lucide="eye" class="icon-sm"></i>
+        </button>
+      </div>
+
+      <button type="submit" class="primary btn-block mt-3">
+        <i data-lucide="log-in" class="icon-sm"></i> Log in
+      </button>
+    </form>
+    <p class="text-sm text-muted mt-3">New to ResumeIQ? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </section>
+</div>
+{% endblock %}

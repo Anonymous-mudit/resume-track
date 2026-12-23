@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Applications</h1>
+    <p class="page-subtitle">Track every company, freeze submitted snapshots, and manage unique sharing links per application.</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="get" class="input-row">
+    <div>
+      <label for="search-q">Search</label>
+      <input id="search-q" name="q" placeholder="Search company or job title..." value="{{ request.args.get('q','') }}">
+    </div>
+    <div style="max-width:220px;">
+      <label for="filter-status">Status</label>
+      <select id="filter-status" name="status">
+        <option value="">All statuses</option>
+        {% for s in statuses %}
+          <option value="{{ s }}" {{ 'selected' if request.args.get('status')==s }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit"><i data-lucide="filter" class="icon-sm"></i> Filter</button>
+    {% if request.args.get('q') or request.args.get('status') %}
+      <a class="btn" href="{{ url_for('apps.index') }}">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i data-lucide="briefcase" class="icon-sm"></i> Saved applications</h2>
+    <span class="badge">{{ rows|length }} found</span>
+  </div>
+  {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Snapshot</th>
+            <th style="text-align:right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in rows %}
+            <tr>
+              <td><a href="{{ url_for('apps.detail', aid=a.id) }}"><strong>{{ a.company }}</strong></a></td>
+              <td>{{ a.title }}</td>
+              <td>
+                <span class="badge {{ 'badge-green' if a.status in ('Offer', 'Interview') else ('badge-blue' if a.status == 'Applied' else ('badge-amber' if a.status == 'Assessment' else ('badge-red' if a.status == 'Rejected' else ''))) }}">
+                  {{ a.status }}
+                </span>
+              </td>
+              <td>
+                {% if a.snapshot %}
+                  <span class="badge badge-green"><i data-lucide="lock" class="icon-sm"></i> Locked</span>
+                {% else %}
+                  <span class="text-xs text-muted">Editable</span>
+                {% endif %}
+              </td>
+              <td style="text-align:right;">
+                <a class="btn btn-sm" href="{{ url_for('apps.detail', aid=a.id) }}"><i data-lucide="arrow-right" class="icon-sm"></i> Open</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"><i data-lucide="briefcase" class="icon-lg"></i></div>
+      <h3>No applications found</h3>
+      <p>Add your first job application below or save one directly from the Job Analysis page.</p>
+    </div>
+  {% endif %}
+</div>
+
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2 class="card-title mb-2"><i data-lucide="plus-circle" class="icon-sm"></i> Add new application</h2>
+  <div class="grid-2" style="gap:12px;">
+    <div>
+      <label for="company">Company</label>
+      <input id="company" name="company" required placeholder="e.g. Infosys">
+    </div>
+    <div>
+      <label for="title">Job title</label>
+      <input id="title" name="title" required placeholder="e.g. Junior Python Developer">
+    </div>
+  </div>
+  <label for="jd">Job description</label>
+  <textarea id="jd" name="jd" rows="6" placeholder="Paste the job description to compare skills and freeze a snapshot when applying..."></textarea>
+  <button type="submit" class="primary mt-2"><i data-lucide="save" class="icon-sm"></i> Save application</button>
+</form>
+{% endblock %}

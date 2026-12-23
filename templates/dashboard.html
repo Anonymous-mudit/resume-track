@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="page-subtitle">Welcome back, {{ g.user["name"] }}. Here is your live workspace activity.</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn" href="{{ url_for('resumes.index') }}"><i data-lucide="upload" class="icon-sm"></i> Upload resume</a>
+    <a class="btn" href="{{ url_for('job_analyzer.index') }}"><i data-lucide="scan-search" class="icon-sm"></i> Analyze JD</a>
+    <a class="btn btn-primary" href="{{ url_for('apps.index') }}"><i data-lucide="plus" class="icon-sm"></i> New application</a>
+  </div>
+</div>
+
+{% set icon_map = {
+  'Resumes': ('file-text', ''),
+  'Approved versions': ('file-check-2', 'success'),
+  'Applications': ('briefcase', ''),
+  'Active links': ('link-2', 'success'),
+  'Visits (not automated)': ('eye', 'warning'),
+  'Download requests (not automated)': ('download', '')
+} %}
+<div class="grid-stats">
+  {% for label, value in counts.items() %}
+    {% set meta = icon_map.get(label, ('activity', '')) %}
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">{{ label }}</div>
+        <div class="stat-value">{{ value }}</div>
+      </div>
+      <div class="stat-icon {{ meta[1] }}"><i data-lucide="{{ meta[0] }}" class="icon"></i></div>
+    </div>
+  {% endfor %}
+</div>
+
+{% if status_chart.labels or activity_chart.labels %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="pie-chart" class="icon-sm"></i> Application status breakdown</h2>
+      <span class="badge">{{ counts['Applications'] }} total</span>
+    </div>
+    {% if status_chart.labels %}
+      <div class="chart-box"><canvas id="statusChart"></canvas></div>
+    {% else %}
+      <div class="empty-state">
+        <p>Add an application to see your status breakdown chart.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="bar-chart-3" class="icon-sm"></i> Recorded link activity</h2>
+      <span class="badge">Non-automated</span>
+    </div>
+    {% if activity_chart.labels %}
+      <div class="chart-box"><canvas id="activityChart"></canvas></div>
+    {% else %}
+      <div class="empty-state">
+        <p>No link visits or downloads recorded yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if not counts['Resumes'] and not counts['Applications'] %}
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon"><i data-lucide="rocket" class="icon-lg"></i></div>
+    <h3>Get started with ResumeIQ</h3>
+    <p>Follow these three steps to create your first evidence-backed resume and trackable application link.</p>
+    <div class="flex flex-wrap" style="justify-content:center;gap:10px;">
+      <a class="btn btn-primary" href="{{ url_for('resumes.index') }}"><i data-lucide="upload" class="icon-sm"></i> 1. Upload Resume PDF</a>
+      <a class="btn" href="{{ url_for('github.index') }}"><i data-lucide="github" class="icon-sm"></i> 2. Connect GitHub</a>
+      <a class="btn" href="{{ url_for('apps.index') }}"><i data-lucide="briefcase" class="icon-sm"></i> 3. Add Job Application</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="activity" class="icon-sm"></i> Recent link activity</h2>
+      <a class="text-sm" href="{{ url_for('apps.tracking') }}">View all &rarr;</a>
+    </div>
+    {% if recent %}
+      <div class="activity-list">
+        {% for e in recent %}
+          <div class="activity-row">
+            <div class="activity-meta">
+              <span class="badge {{ 'badge-amber' if e.automated else ('badge-green' if e.type == 'download' else 'badge-blue') }}">
+                <i data-lucide="{{ 'bot' if e.automated else ('download' if e.type == 'download' else 'eye') }}" class="icon-sm"></i>
+                {{ 'Automated' if e.automated else ('Download' if e.type == 'download' else 'Visit') }}
+              </span>
+              <a href="{{ url_for('apps.detail', aid=e.application_id) }}"><strong>{{ e.company }}</strong></a>
+            </div>
+            <span class="activity-time">{{ e.at }} UTC</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted text-sm">No recorded activity yet. Share a unique tracking link from an application to monitor visits and download requests.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="briefcase" class="icon-sm"></i> Recent applications</h2>
+      <a class="text-sm" href="{{ url_for('apps.index') }}">Manage &rarr;</a>
+    </div>
+    {% if recent_apps %}
+      <div class="activity-list">
+        {% for a in recent_apps %}
+          <div class="activity-row">
+            <div class="activity-meta">
+              <a href="{{ url_for('apps.detail', aid=a.id) }}"><strong>{{ a.company }}</strong> &middot; {{ a.title }}</a>
+            </div>
+            <span class="badge {{ 'badge-green' if a.status in ('Offer', 'Interview') else ('badge-blue' if a.status == 'Applied' else ('badge-red' if a.status == 'Rejected' else '')) }}">{{ a.status }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted text-sm">No applications added yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="file-text" class="icon-sm"></i> Recent resumes</h2>
+      <a class="text-sm" href="{{ url_for('resumes.index') }}">Open &rarr;</a>
+    </div>
+    {% if recent_resumes %}
+      <div class="activity-list">
+        {% for r in recent_resumes %}
+          <div class="activity-row">
+            <a href="{{ url_for('resumes.detail', rid=r.id) }}">{{ r.filename }}</a>
+            <span class="activity-time">{{ r.created_at }} UTC</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted text-sm">No resumes uploaded yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><i data-lucide="github" class="icon-sm"></i> GitHub status</h2>
+      <a class="text-sm" href="{{ url_for('github.index') }}">Configure &rarr;</a>
+    </div>
+    {% if github_conn %}
+      <div class="flex-between">
+        <div>
+          <p class="mb-0"><strong>{{ github_conn.username or 'Connected account' }}</strong></p>
+          <p class="text-xs text-muted">{{ github_conn.repo_count }} repositories synced &middot; Last sync {{ github_conn.last_synced_at }} UTC</p>
+        </div>
+        <span class="badge badge-green"><i data-lucide="check-circle-2" class="icon-sm"></i> Connected</span>
+      </div>
+    {% else %}
+      <p class="text-muted text-sm">GitHub is not connected yet. Connect via username or token to pull project evidence and README readiness checks.</p>
+      <a class="btn btn-sm mt-2" href="{{ url_for('github.index') }}"><i data-lucide="github" class="icon-sm"></i> Connect GitHub</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if status_chart.labels or activity_chart.labels %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.Chart) return;
+  const statusData = {{ status_chart | tojson }};
+  const activityData = {{ activity_chart | tojson }};
+
+  const sCanvas = document.getElementById("statusChart");
+  if (sCanvas && statusData.labels.length) {
+    new Chart(sCanvas, {
+      type: "doughnut",
+      data: {
+        labels: statusData.labels,
+        datasets: [{
+          data: statusData.values,
+          backgroundColor: ["#1f3a5f", "#0f6d5c", "#9a5b13", "#4a6d8c", "#6d7482", "#9e2a2b", "#111622", "#3b6e6c"],
+          borderWidth: 2,
+          borderColor: "#ffffff"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 12 } } } },
+        cutout: "62%"
+      }
+    });
+  }
+
+  const aCanvas = document.getElementById("activityChart");
+  if (aCanvas && activityData.labels.length) {
+    new Chart(aCanvas, {
+      type: "bar",
+      data: {
+        labels: activityData.labels,
+        datasets: [
+          { label: "Visits", data: activityData.visits, backgroundColor: "#1f3a5f", borderRadius: 3 },
+          { label: "Downloads", data: activityData.downloads, backgroundColor: "#0f6d5c", borderRadius: 3 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+        plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 12 } } } }
+      }
+    });
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

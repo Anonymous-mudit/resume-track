@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}{{ a.company }} · {{ a.title }}{% endblock %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a class="text-sm text-muted" href="{{ url_for('apps.index') }}">&larr; Back to Applications</a>
+    <h1 class="mt-1">{{ a.company }} &middot; {{ a.title }}</h1>
+    <p class="page-subtitle">
+      {% if snap %}
+        Submitted snapshot locked on {{ snap.date }}.
+      {% else %}
+        Set status to <strong>Applied</strong> with an approved resume version to freeze an immutable snapshot.
+      {% endif %}
+    </p>
+  </div>
+  <div class="header-actions">
+    <span class="badge {{ 'badge-green' if a.status in ('Offer', 'Interview') else ('badge-blue' if a.status == 'Applied' else ('badge-red' if a.status == 'Rejected' else '')) }}">{{ a.status }}</span>
+    {% if snap %}
+      <a class="btn btn-sm" href="{{ url_for('apps.snapshot', aid=a.id) }}"><i data-lucide="download" class="icon-sm"></i> Snapshot PDF</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-builder">
+  <div>
+    <form method="post" class="card">
+      {{ csrf() }}
+      <h2 class="card-title mb-2"><i data-lucide="edit-3" class="icon-sm"></i> Application details</h2>
+      <div class="grid-2" style="gap:12px;">
+        <div>
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            {% for s in statuses %}
+              <option value="{{ s }}" {{ 'selected' if a.status==s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label for="v">Approved resume version</label>
+          <select id="v" name="version_id" {{ 'disabled' if snap }}>
+            <option value="">None</option>
+            {% for v in versions %}
+              <option value="{{ v.id }}" {{ 'selected' if a.version_id==v.id }}>{{ v.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <label for="jd">Job description {% if snap %}<span class="badge badge-green" style="margin-left:6px;"><i data-lucide="lock" class="icon-sm"></i> Locked</span>{% endif %}</label>
+      <textarea id="jd" name="jd" rows="8" {{ 'readonly' if snap }}>{{ a.jd }}</textarea>
+
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="3" placeholder="Recruiter contact, interview dates, follow-up notes...">{{ a.notes }}</textarea>
+
+      <button type="submit" class="primary mt-2"><i data-lucide="save" class="icon-sm"></i> Save changes</button>
+    </form>
+
+    {% if snap %}
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="camera" class="icon-sm"></i> Submitted snapshot ({{ snap.date }})</h2>
+          <a class="btn btn-sm" href="{{ url_for('apps.snapshot', aid=a.id) }}"><i data-lucide="download" class="icon-sm"></i> Download PDF as sent</a>
+        </div>
+        <p class="text-sm">Resume version: <strong>{{ snap.resume }}</strong></p>
+        {% if snap.projects %}
+          <div class="chip-list mt-1 mb-2">
+            {% for p in snap.projects %}
+              <a class="chip blue" href="{{ p.url }}" target="_blank" rel="noopener">{{ p.name }} ({{ p.languages }})</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <details>
+          <summary>View frozen job description, content &amp; skills</summary>
+          <h3 class="mt-2">Job description as submitted</h3>
+          <pre>{{ snap.jd }}</pre>
+          <h3 class="mt-2">Resume content as submitted</h3>
+          <pre>{{ snap.content }}</pre>
+          <h3 class="mt-2">Skill snapshot</h3>
+          {% for k, v in snap.skills.items() %}
+            <p class="text-sm"><strong>{{ k }}:</strong> {{ v|join(', ') or 'none' }}</p>
+          {% endfor %}
+        </details>
+      </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card">
+      <h2 class="card-title mb-2"><i data-lucide="scan-search" class="icon-sm"></i> Skill comparison</h2>
+      {% for k, v in skills.items() %}
+        <div class="mb-2">
+          <div class="text-xs text-muted" style="font-weight:600;margin-bottom:4px;">{{ k }}</div>
+          <div class="chip-list">
+            {% if v %}
+              {% for s in v %}
+                <span class="chip {{ 'green' if 'In the selected' in k else ('blue' if 'GitHub' in k else ('amber' if 'Confirmed' in k else 'red')) }}">{{ s }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="text-xs text-muted">None</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+      <p class="form-hint mt-2">Only known skill names are matched. This is not an ATS score.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title mb-2"><i data-lucide="link-2" class="icon-sm"></i> Tracking links</h2>
+      <form method="post" action="{{ url_for('apps.create_link', aid=a.id) }}" class="mb-2">
+        {{ csrf() }}
+        <label for="exp">Expiry date (optional, UTC)</label>
+        <div class="input-row">
+          <input id="exp" type="date" name="expires_on" min="{{ today }}">
+          <button type="submit" class="btn btn-primary btn-sm"><i data-lucide="plus" class="icon-sm"></i> Create link</button>
+        </div>
+      </form>
+
+      {% for l in links %}
+        {% set is_expired = l.expires_on and l.expires_on < today %}
+        <div class="card mb-2" style="padding:14px;background:var(--surface-muted);">
+          <div class="flex-between">
+            <strong class="text-sm">Link #{{ l.id }}</strong>
+            <span class="badge {{ 'badge-red' if l.revoked_at else ('badge-amber' if is_expired else 'badge-green') }}">
+              {% if l.revoked_at %}Revoked{% elif is_expired %}Expired{% else %}Active{% endif %}
+            </span>
+          </div>
+          <div class="text-xs text-muted mt-1">Created {{ l.created_at }} UTC &middot; Expires {{ l.expires_on or 'never' }}</div>
+
+          <div class="mt-2">
+            {% for e in events if e.link_id==l.id %}
+              <div class="flex-between text-xs" style="padding:4px 0;border-top:1px solid var(--border);">
+                <span>
+                  <strong>{{ 'Download requested' if e.type=='download' else 'Visited' }}</strong>
+                  {% if e.automated %}<span class="badge badge-amber" style="margin-left:4px;">likely automated</span>{% endif %}
+                </span>
+                <span class="text-muted">{{ e.at }}</span>
+              </div>
+            {% else %}
+              <p class="text-xs text-muted mb-0">No recorded activity.</p>
+            {% endfor %}
+          </div>
+
+          {% if not l.revoked_at %}
+            <form method="post" action="{{ url_for('apps.revoke', lid=l.id) }}" class="mt-2">
+              {{ csrf() }}
+              <button type="submit" class="btn btn-danger btn-sm"><i data-lucide="ban" class="icon-sm"></i> Revoke link</button>
+            </form>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="text-sm text-muted">No links created for this application yet.</p>
+      {% endfor %}
+
+      <div class="notice mt-2 mb-0">
+        <i data-lucide="info" class="icon-sm"></i>
+        <span>A visit confirms a request reached ResumeIQ — it does not prove a human read your resume. Bot filtering is rule-based and imperfect.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <h3 style="color:var(--danger);margin:0;">Delete application</h3>
+          <p class="text-xs text-muted mb-0">Removes links, events, and snapshot.</p>
+        </div>
+        <form method="post" action="{{ url_for('apps.delete', aid=a.id) }}" class="inline-form">
+          {{ csrf() }}
+          <label class="inline text-xs"><input type="checkbox" required> Confirm</label>
+          <button type="submit" class="btn btn-danger btn-sm"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

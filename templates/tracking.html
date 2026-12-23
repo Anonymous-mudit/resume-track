@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Link Tracking{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Link Tracking Hub</h1>
+    <p class="page-subtitle">Monitor all unique resume-sharing links across your job applications in one place.</p>
+  </div>
+</div>
+
+<div class="notice">
+  <i data-lucide="shield-alert" class="icon-sm"></i>
+  <span><strong>Honest tracking notice:</strong> A recorded visit only confirms a request reached ResumeIQ's link endpoint. Automated email scanners, link previews, and crawlers are flagged separately using documented user-agent rules, and filtering is not perfect. ResumeIQ never stores visitor IPs, device fingerprints, or recruiter identities.</span>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title"><i data-lucide="link-2" class="icon-sm"></i> All tracking links</h2>
+    <span class="badge">{{ links|length }} total</span>
+  </div>
+  {% if links %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Application</th>
+            <th>Resume Version</th>
+            <th>Status</th>
+            <th>Activity</th>
+            <th>Visits</th>
+            <th>Downloads</th>
+            <th>Automated</th>
+            <th>Latest Event</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in links %}
+            {% set is_expired = l.expires_on and l.expires_on < today %}
+            {% set total_human = (l.visits or 0) + (l.downloads or 0) %}
+            <tr>
+              <td>
+                <a href="{{ url_for('apps.detail', aid=l.application_id) }}"><strong>{{ l.company }}</strong></a>
+                <div class="text-xs text-muted">{{ l.job_title }}</div>
+              </td>
+              <td class="text-sm">{{ l.version_title }}</td>
+              <td>
+                {% if l.revoked_at %}
+                  <span class="badge badge-red">Revoked</span>
+                {% elif is_expired %}
+                  <span class="badge badge-amber">Expired</span>
+                {% else %}
+                  <span class="badge badge-green">Active</span>
+                {% endif %}
+                <div class="text-xs text-muted mt-1">Exp: {{ l.expires_on or 'Never' }}</div>
+              </td>
+              <td>
+                {% if l.downloads %}
+                  <span class="badge badge-green">Download requested</span>
+                {% elif l.visits %}
+                  <span class="badge badge-blue">Visited</span>
+                {% else %}
+                  <span class="text-xs text-muted">No recorded activity</span>
+                {% endif %}
+              </td>
+              <td><strong>{{ l.visits or 0 }}</strong></td>
+              <td><strong>{{ l.downloads or 0 }}</strong></td>
+              <td class="text-muted">{{ l.automated_count or 0 }}</td>
+              <td class="text-xs text-muted">{{ (l.last_activity ~ ' UTC') if l.last_activity else '—' }}</td>
+              <td style="text-align:right;">
+                <div class="flex flex-wrap" style="justify-content:flex-end;gap:6px;">
+                  <a class="btn btn-sm" href="{{ url_for('apps.detail', aid=l.application_id) }}">Details</a>
+                  {% if not l.revoked_at %}
+                    <form method="post" action="{{ url_for('apps.revoke', lid=l.id) }}" class="inline-form">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-sm btn-danger">Revoke</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"><i data-lucide="link-2" class="icon-lg"></i></div>
+      <h3>No tracking links created yet</h3>
+      <p>Open any job application, assign an approved resume version, and generate a unique tracking link to share.</p>
+      <a class="btn btn-primary" href="{{ url_for('apps.index') }}"><i data-lucide="briefcase" class="icon-sm"></i> Go to Applications</a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2 class="card-title mb-2"><i data-lucide="clock" class="icon-sm"></i> Recent event log</h2>
+  {% if events %}
+    <div class="activity-list">
+      {% for e in events %}
+        <div class="activity-row">
+          <div class="activity-meta">
+            <span class="badge {{ 'badge-amber' if e.automated else ('badge-green' if e.type == 'download' else 'badge-blue') }}">
+              <i data-lucide="{{ 'bot' if e.automated else ('download' if e.type == 'download' else 'eye') }}" class="icon-sm"></i>
+              {{ 'Automated' if e.automated else ('Download requested' if e.type == 'download' else 'Visited') }}
+            </span>
+            <a href="{{ url_for('apps.detail', aid=e.application_id) }}"><strong>{{ e.company }}</strong> &middot; {{ e.job_title }}</a>
+            <span class="text-xs text-muted">(Link #{{ e.link_id }})</span>
+          </div>
+          <span class="activity-time">{{ e.at }} UTC</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-sm text-muted">No recorded events yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

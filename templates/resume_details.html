@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ r.filename }}{% endblock %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a class="text-sm text-muted" href="{{ url_for('resumes.index') }}">&larr; Back to Resumes</a>
+    <h1 class="mt-1">{{ r.filename }}</h1>
+    <p class="page-subtitle">Uploaded {{ r.created_at }} UTC &middot; {{ (r['size']/1024)|round(1) }} KB</p>
+  </div>
+  <div class="header-actions">
+    <a class="btn" href="{{ url_for('resumes.action', rid=r.id, action='download') }}"><i data-lucide="download" class="icon-sm"></i> Download original</a>
+    <form method="post" action="{{ url_for('resumes.action', rid=r.id, action='draft') }}" class="inline-form">
+      {{ csrf() }}
+      <button type="submit" class="primary"><i data-lucide="file-plus-2" class="icon-sm"></i> Create job draft</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid-3 mb-2">
+  <div class="card mb-0">
+    <div class="stat-label">Extraction status</div>
+    <div class="mt-1">
+      {% if r.text %}
+        <span class="badge badge-green"><i data-lucide="check-circle-2" class="icon-sm"></i> Text extracted</span>
+      {% else %}
+        <span class="badge badge-amber"><i data-lucide="alert-triangle" class="icon-sm"></i> No text found</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card mb-0">
+    <div class="stat-label">Word count</div>
+    <div class="stat-value" style="font-size:1.35rem;">{{ r.text.split()|length if r.text else 0 }}</div>
+  </div>
+  <div class="card mb-0">
+    <div class="stat-label">File integrity (SHA-256)</div>
+    <div class="flex mt-1">
+      <span class="font-mono text-xs" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ r.sha256[:20] }}&hellip;</span>
+      <button type="button" class="btn btn-sm" data-copy="{{ r.sha256 }}"><i data-lucide="copy" class="icon-sm"></i> Copy</button>
+    </div>
+  </div>
+</div>
+
+{% if detected_skills %}
+<div class="card">
+  <h2 class="card-title mb-2"><i data-lucide="tags" class="icon-sm"></i> Detected skills ({{ detected_skills|length }})</h2>
+  <div class="chip-list">
+    {% for s in detected_skills %}
+      <span class="chip blue">{{ s }}</span>
+    {% endfor %}
+  </div>
+  <p class="form-hint">Rule-based match against ResumeIQ's known skill list.</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2 class="card-title mb-2"><i data-lucide="align-left" class="icon-sm"></i> Extracted text</h2>
+  {% if r.text %}
+    <pre>{{ r.text }}</pre>
+  {% else %}
+    <div class="notice warning mb-0">
+      <i data-lucide="alert-triangle" class="icon-sm"></i>
+      <span>No readable text was found in this PDF. It may be a scanned image. OCR is not supported yet, so the original PDF is preserved safely without guessing its contents.</span>
+    </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="flex-between">
+    <div>
+      <h2 class="card-title" style="color:var(--danger);"><i data-lucide="trash-2" class="icon-sm"></i> Delete original resume</h2>
+      <p class="text-sm text-muted">Deleting this file keeps any drafts and approved versions already created from it.</p>
+    </div>
+    <form method="post" action="{{ url_for('resumes.action', rid=r.id, action='delete') }}" class="inline-form">
+      {{ csrf() }}
+      <label class="inline text-sm"><input type="checkbox" required> Confirm delete</label>
+      <button type="submit" class="btn btn-danger btn-sm"><i data-lucide="trash-2" class="icon-sm"></i> Delete</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
