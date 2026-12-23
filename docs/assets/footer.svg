@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 96" width="1200" height="96" role="img" aria-label="ResumeIQ closing banner">
+  <defs>
+    <linearGradient id="footBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d111a"/>
+      <stop offset="50%" stop-color="#111622"/>
+      <stop offset="100%" stop-color="#14232e"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1f3a5f" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="#0f6d5c" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#1f3a5f" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="96" rx="14" fill="url(#footBg)" stroke="#243044" stroke-width="1"/>
+  <path fill="url(#wave)" opacity="0.35">
+    <animate attributeName="d" dur="7s" repeatCount="indefinite" values="
+      M0,62 C260,34 520,88 780,58 C960,38 1100,68 1200,56 L1200,96 L0,96 Z;
+      M0,54 C280,82 540,34 800,66 C980,84 1110,46 1200,62 L1200,96 L0,96 Z;
+      M0,62 C260,34 520,88 780,58 C960,38 1100,68 1200,56 L1200,96 L0,96 Z"/>
+  </path>
+  <text x="600" y="46" text-anchor="middle" style="font:700 18px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#f8fafc;">Evidence First. Zero Fake Metrics. Built to Explain in Interviews.</text>
+  <text x="600" y="70" text-anchor="middle" style="font:500 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#94a3b8;">ResumeIQ · Python Flask · SQLite · PyMuPDF · ReportLab · Local-First</text>
+</svg>

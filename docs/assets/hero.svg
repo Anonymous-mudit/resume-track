@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="ResumeIQ — Evidence-First Resume Intelligence and Application Tracking Platform">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d111a"/>
+      <stop offset="55%" stop-color="#111622"/>
+      <stop offset="100%" stop-color="#162338"/>
+    </linearGradient>
+    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1f3a5f" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#60a5fa"/>
+      <stop offset="70%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#0f6d5c" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="scanGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#34d399" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glowLeft" cx="20%" cy="30%" r="45%">
+      <stop offset="0%" stop-color="#1f3a5f" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#1f3a5f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRight" cx="84%" cy="68%" r="42%">
+      <stop offset="0%" stop-color="#0f6d5c" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#0f6d5c" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#334155" fill-opacity="0.38"/>
+    </pattern>
+    <clipPath id="docClip">
+      <rect x="850" y="54" width="236" height="212" rx="12"/>
+    </clipPath>
+    <style>
+      .title { font: 700 54px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; letter-spacing: -1.5px; }
+      .sub { font: 500 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #cbd5e1; }
+      .mono { font: 500 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #94a3b8; }
+      .pillText { font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #f1f5f9; }
+      .checkDraw { stroke-dasharray: 28; stroke-dashoffset: 28; animation: draw 1.4s ease-out forwards 0.3s; }
+      @keyframes draw { to { stroke-dashoffset: 0; } }
+      @keyframes floatA { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+      @keyframes floatB { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(7px); } }
+      @keyframes scan { 0% { transform: translateY(0px); } 50% { transform: translateY(188px); } 100% { transform: translateY(0px); } }
+      @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+      @keyframes barShift { 0% { transform: translateX(-220px); } 100% { transform: translateX(1200px); } }
+      .floatA { animation: floatA 4.6s ease-in-out infinite; }
+      .floatB { animation: floatB 5.4s ease-in-out infinite; }
+      .scanner { animation: scan 4.2s ease-in-out infinite; }
+      .pulse { animation: pulseDot 2s ease-in-out infinite; }
+      .shimmer { animation: barShift 4.5s linear infinite; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="320" rx="18" fill="url(#bgGrad)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#dotGrid)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#glowLeft)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#glowRight)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="17.5" fill="none" stroke="#243044" stroke-width="1.5"/>
+
+  <!-- Top moving shimmer line -->
+  <rect x="0" y="0" width="220" height="2.5" fill="url(#accentLine)" class="shimmer"/>
+
+  <!-- Brand Mark -->
+  <g transform="translate(68, 66)">
+    <rect width="46" height="46" rx="11" fill="#1f3a5f" stroke="#476c9e" stroke-width="1.2"/>
+    <path d="M14 11h11l7 7v17a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2z" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linejoin="round"/>
+    <polyline points="25 11 25 18 32 18" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M17.5 26l3.5 3.5 7.5-7.5" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="checkDraw"/>
+  </g>
+
+  <text x="128" y="99" class="title" style="font-size: 40px;">Resume<tspan fill="#60a5fa">IQ</tspan></text>
+
+  <!-- Live badge -->
+  <g transform="translate(330, 74)">
+    <rect width="184" height="28" rx="14" fill="#0f2924" stroke="#1f6f5c" stroke-width="1"/>
+    <circle cx="16" cy="14" r="4" fill="#34d399" class="pulse"/>
+    <text x="28" y="18" class="mono" style="fill:#a7f3d0;font-size:11.5px;">EVIDENCE-FIRST v1.0</text>
+  </g>
+
+  <!-- Main headline -->
+  <text x="68" y="162" class="title" style="font-size: 38px;">Build truthful, job-specific resumes.</text>
+  <text x="68" y="198" class="sub">Verify every claim from source PDFs, GitHub repos &amp; certifications —</text>
+  <text x="68" y="226" class="sub">then track shared resume links honestly across every application.</text>
+
+  <!-- Bottom feature tags -->
+  <g transform="translate(68, 256)">
+    <rect width="136" height="30" rx="7" fill="#182235" stroke="#2c3e59"/>
+    <text x="16" y="19" class="pillText">Python · Flask</text>
+
+    <rect x="148" width="132" height="30" rx="7" fill="#182235" stroke="#2c3e59"/>
+    <text x="164" y="19" class="pillText">4 ATS Templates</text>
+
+    <rect x="292" width="132" height="30" rx="7" fill="#182235" stroke="#2c3e59"/>
+    <text x="308" y="19" class="pillText">GitHub Sync</text>
+
+    <rect x="436" width="144" height="30" rx="7" fill="#182235" stroke="#2c3e59"/>
+    <text x="452" y="19" class="pillText">Link Tracking</text>
+
+    <rect x="592" width="122" height="30" rx="7" fill="#0f2924" stroke="#1f6f5c"/>
+    <text x="608" y="19" class="pillText" style="fill:#6ee7b7;">Budget: ₹0</text>
+  </g>
+
+  <!-- Right side animated Resume Document Card -->
+  <g>
+    <rect x="850" y="54" width="236" height="212" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="872" y="76" width="108" height="10" rx="3" fill="#0f172a"/>
+    <rect x="872" y="92" width="140" height="5" rx="2" fill="#94a3b8"/>
+    <line x1="872" y1="110" x2="1064" y2="110" stroke="#1f3a5f" stroke-width="2"/>
+    <rect x="872" y="122" width="76" height="6" rx="2" fill="#1f3a5f"/>
+    <rect x="872" y="135" width="186" height="5" rx="2" fill="#cbd5e1"/>
+    <rect x="872" y="146" width="160" height="5" rx="2" fill="#cbd5e1"/>
+    <line x1="872" y1="164" x2="1064" y2="164" stroke="#e2e8f0" stroke-width="1.2"/>
+    <rect x="872" y="176" width="88" height="6" rx="2" fill="#1f3a5f"/>
+    <rect x="872" y="189" width="178" height="5" rx="2" fill="#cbd5e1"/>
+    <rect x="872" y="200" width="142" height="5" rx="2" fill="#cbd5e1"/>
+    <rect x="872" y="216" width="66" height="16" rx="4" fill="#edf6f3" stroke="#b8dbd1"/>
+    <text x="883" y="227" style="font:700 8.5px sans-serif;fill:#0f6d5c;">VERIFIED</text>
+    <rect x="945" y="216" width="58" height="16" rx="4" fill="#eef2f6" stroke="#c8d3e0"/>
+    <text x="955" y="227" style="font:700 8.5px sans-serif;fill:#1f3a5f;">SHA-256</text>
+
+    <!-- Scanning beam clipped to document -->
+    <g clip-path="url(#docClip)">
+      <rect x="850" y="54" width="236" height="22" fill="url(#scanGrad)" class="scanner"/>
+    </g>
+  </g>
+
+  <!-- Floating pill 1 -->
+  <g class="floatA" transform="translate(808, 128)">
+    <rect width="114" height="30" rx="15" fill="#111622" stroke="#34d399" stroke-width="1.2"/>
+    <circle cx="16" cy="15" r="4" fill="#34d399"/>
+    <text x="27" y="19" class="pillText" style="fill:#d1fae5;">Verified Claim</text>
+  </g>
+
+  <!-- Floating pill 2 -->
+  <g class="floatB" transform="translate(1018, 224)">
+    <rect width="128" height="30" rx="15" fill="#111622" stroke="#60a5fa" stroke-width="1.2"/>
+    <circle cx="16" cy="15" r="4" fill="#60a5fa" class="pulse"/>
+    <text x="27" y="19" class="pillText" style="fill:#dbeafe;">Link Active</text>
+  </g>
+</svg>

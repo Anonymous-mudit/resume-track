@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 180" width="1100" height="180" role="img" aria-label="ResumeIQ animated workflow pipeline">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f1420"/>
+      <stop offset="50%" stop-color="#131c2e"/>
+      <stop offset="100%" stop-color="#0f1420"/>
+    </linearGradient>
+    <style>
+      .t { font: 700 13.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #f8fafc; }
+      .s { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #94a3b8; }
+      .n { font: 700 10.5px ui-monospace, SFMono-Regular, monospace; fill: #60a5fa; }
+      @keyframes dash { to { stroke-dashoffset: -28; } }
+      .flow { stroke-dasharray: 6 8; animation: dash 1.2s linear infinite; }
+      @keyframes glow { 0%,100% { stroke-opacity: 0.45; } 50% { stroke-opacity: 1; } }
+      .cardA { animation: glow 3.5s ease-in-out infinite 0s; }
+      .cardB { animation: glow 3.5s ease-in-out infinite 0.7s; }
+      .cardC { animation: glow 3.5s ease-in-out infinite 1.4s; }
+      .cardD { animation: glow 3.5s ease-in-out infinite 2.1s; }
+      .cardE { animation: glow 3.5s ease-in-out infinite 2.8s; }
+    </style>
+  </defs>
+
+  <rect width="1100" height="180" rx="14" fill="url(#bg)" stroke="#243044" stroke-width="1.2"/>
+
+  <!-- Animated flow connectors -->
+  <line x1="202" y1="90" x2="238" y2="90" stroke="#60a5fa" stroke-width="2" class="flow"/>
+  <line x1="412" y1="90" x2="448" y2="90" stroke="#60a5fa" stroke-width="2" class="flow"/>
+  <line x1="622" y1="90" x2="658" y2="90" stroke="#34d399" stroke-width="2" class="flow"/>
+  <line x1="832" y1="90" x2="868" y2="90" stroke="#34d399" stroke-width="2" class="flow"/>
+
+  <!-- Traveling light dot -->
+  <circle r="4" cy="90" fill="#34d399">
+    <animate attributeName="cx" values="202;238;412;448;622;658;832;868" dur="4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;1;1;1;1;0" dur="4s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Step 1 -->
+  <g transform="translate(28, 36)">
+    <rect width="174" height="108" rx="10" fill="#172033" stroke="#3b5a8a" stroke-width="1.4" class="cardA"/>
+    <text x="16" y="28" class="n">01 · UPLOAD</text>
+    <text x="16" y="54" class="t">Preserve Base PDF</text>
+    <text x="16" y="74" class="s">PyMuPDF extraction</text>
+    <text x="16" y="90" class="s">SHA-256 integrity hash</text>
+  </g>
+
+  <!-- Step 2 -->
+  <g transform="translate(238, 36)">
+    <rect width="174" height="108" rx="10" fill="#172033" stroke="#3b5a8a" stroke-width="1.4" class="cardB"/>
+    <text x="16" y="28" class="n">02 · EVIDENCE</text>
+    <text x="16" y="54" class="t">GitHub &amp; Skills</text>
+    <text x="16" y="74" class="s">Public or PAT sync</text>
+    <text x="16" y="90" class="s">6-point README audit</text>
+  </g>
+
+  <!-- Step 3 -->
+  <g transform="translate(448, 36)">
+    <rect width="174" height="108" rx="10" fill="#172033" stroke="#4f74a8" stroke-width="1.4" class="cardC"/>
+    <text x="16" y="28" class="n">03 · ANALYZE</text>
+    <text x="16" y="54" class="t">Match Job Posting</text>
+    <text x="16" y="74" class="s">4 honest skill buckets</text>
+    <text x="16" y="90" class="s">Transparent formula</text>
+  </g>
+
+  <!-- Step 4 -->
+  <g transform="translate(658, 36)">
+    <rect width="174" height="108" rx="10" fill="#132624" stroke="#1f7a63" stroke-width="1.4" class="cardD"/>
+    <text x="16" y="28" class="n" style="fill:#34d399;">04 · BUILD PDF</text>
+    <text x="16" y="54" class="t">4 ATS Templates</text>
+    <text x="16" y="74" class="s">Live preview + gate</text>
+    <text x="16" y="90" class="s">Locked snapshot PDF</text>
+  </g>
+
+  <!-- Step 5 -->
+  <g transform="translate(868, 36)">
+    <rect width="198" height="108" rx="10" fill="#132624" stroke="#1f7a63" stroke-width="1.4" class="cardE"/>
+    <text x="16" y="28" class="n" style="fill:#34d399;">05 · TRACK</text>
+    <text x="16" y="54" class="t">Unique Share Links</text>
+    <text x="16" y="74" class="s">Expiry &amp; revocation</text>
+    <text x="16" y="90" class="s">Honest bot labeling</text>
+  </g>
+</svg>
